@@ -1,0 +1,61 @@
+name: Build and test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 3 * * *" # daily, to pick up newly published matches
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      has_pages: ${{ steps.pages.outputs.has_pages }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: pip install numpy playwright && python -m playwright install --with-deps chromium
+      - name: Download ball-by-ball data from Cricsheet
+        run: |
+          mkdir -p data/raw
+          curl --fail --location --retry 3 -o data/raw/ipl_json.zip https://cricsheet.org/downloads/ipl_json.zip
+          unzip -q -o data/raw/ipl_json.zip -d data/raw/ipl
+      - name: Build data and model
+        run: python pipeline/build.py data/raw/ipl
+      - name: Test statistics
+        run: node --test tests/engine.test.mjs
+        env:
+          RAW: data/raw/ipl
+      - name: Test every page in a browser
+        run: python tests/browser.py
+      - id: pages
+        name: Check whether GitHub Pages is switched on
+        run: echo "has_pages=${{ github.event.repository.has_pages }}" >> "$GITHUB_OUTPUT"
+      - if: steps.pages.outputs.has_pages == 'true' && github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    if: needs.build.outputs.has_pages == 'true' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,11 @@
+{
+  "name": "creasewise",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "data": "python3 pipeline/build.py",
+    "test": "node --test tests/engine.test.mjs",
+    "test:browser": "python3 tests/browser.py",
+    "serve": "python3 -m http.server -d site 8000"
+  }
+}

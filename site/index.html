@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CreaseWise | IPL analytics from ball-by-ball data</title>
+<meta name="description" content="Unofficial IPL analytics: scorecards, points tables, player and venue analysis, win probability and a query lab, all computed from open ball-by-ball data.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23101418'/%3E%3Cpath d='M9 7v18M16 7v18M23 7v18M8 8h16' stroke='%23f2a600' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+<script>try{const t=localStorage.getItem('cw-theme');if(t)document.documentElement.dataset.theme=JSON.parse(t)}catch(e){}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <button id="menu" class="icon" aria-label="Open menu" aria-expanded="false">☰</button>
+  <a class="brand" href="#/">Crease<b>Wise</b></a>
+  <button id="searchbtn" class="searchbtn"><span>Search players, teams, grounds, pages</span><kbd>/</kbd></button>
+  <button id="theme" class="icon" aria-label="Switch colour theme">◐</button>
+</header>
+<nav id="side" aria-label="Main"></nav>
+<main id="main" tabindex="-1"><p class="loading" id="loading">Loading ball-by-ball data…</p></main>
+<dialog id="palette" aria-label="Search">
+  <input id="q" type="search" placeholder="Try “Kohli”, “CSK”, “Wankhede”, “records”" autocomplete="off" aria-label="Search">
+  <ul id="results"></ul>
+</dialog>
+<noscript><p>CreaseWise needs JavaScript to compute statistics in your browser.</p></noscript>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

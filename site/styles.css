@@ -76,3 +76,8 @@ footer{color:var(--muted);font-size:12px;border-top:1px solid var(--line);margin
  .matchrow{grid-template-columns:1fr}
 }
 @media print{#side,.top,.filters,.tools{display:none}main{margin:0}}
+/* long option names must never widen the page, whatever the font */
+.filters>*,.filters label,.field,.grid>*{min-width:0;max-width:100%}
+.filters select,.field input{width:100%;min-width:0;text-overflow:ellipsis}
+.tile,.score>*,.matchrow>*{min-width:0}
+@media (max-width:900px){.score{font-size:15px;flex-wrap:wrap}}

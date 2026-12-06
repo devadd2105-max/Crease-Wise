@@ -158,7 +158,7 @@ export function h2hPage([a = 'CSK', b = 'MI']) {
     r.played ? [
       tiles([['Played', r.played], [`${a} wins`, r.a], [`${b} wins`, r.b], ['No result', r.none]]),
       grid(card('Most runs in this fixture', top(totals, 'Runs')), card('Most wickets in this fixture', top(wkts, 'Wkts'))),
+      card('Meetings', list.slice().reverse().slice(0, 10).map(matchRow), list.length > 10 ? note(`Latest 10 of ${list.length} meetings.`) : null),
       compare,
-      card('Meetings', list.slice().reverse().map(matchRow)),
     ] : [empty('These two have never met.'), compare]);
 }

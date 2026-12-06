@@ -95,18 +95,14 @@ function profileTab(p, kind, f) {
       return { season, runs, wkts: rows.reduce((a, x) => a + (x.wkts || 0), 0), rate: kind === 'bat' ? div(runs, rows.reduce((a, x) => a + x.balls, 0), 100) : div(runs, rows.reduce((a, x) => a + x.balls, 0), 6) };
     });
     const last = log.slice(-10);
-    let running = 0;
-    const career = log.map((x, i) => [i + 1, (running += kind === 'bat' ? x.runs : x.wkts)]);
     const head = kind === 'bat'
-      ? [['Runs', int(s.runs)], ['Average', fmt(s.avg)], ['Strike rate', fmt(s.sr, 1)], ['Boundary %', fmt(s.boundaryPct, 1), 'of balls faced'], ['Dot %', fmt(s.dotPct, 1)], ['Consistency', fmt(s.consistency, 0), '0–100, see Data and methods'], ['Ducks', s.ducks]]
-      : [['Wickets', s.wkts], ['Economy', fmt(s.econ)], ['Average', fmt(s.avg)], ['Strike rate', fmt(s.sr, 1), 'balls per wicket'], ['Dot %', fmt(s.dotPct, 1)], ['Boundaries conceded %', fmt(s.boundaryPct, 1)], ['Wides / no-balls', `${s.wides} / ${s.noballs}`]];
+      ? [['Runs', int(s.runs), `${s.inns} innings, ${s.no} not out`], ['Average', fmt(s.avg)], ['Strike rate', fmt(s.sr, 1)], ['Highest', `${s.hs}${s.hsNo ? '*' : ''}`], ['100s / 50s', `${s.hundreds} / ${s.fifties}`], ['4s / 6s', `${s.fours} / ${s.sixes}`], ['Boundary %', fmt(s.boundaryPct, 1), 'of balls faced'], ['Dot %', fmt(s.dotPct, 1)]]
+      : [['Wickets', s.wkts, `${s.inns} innings, ${oversText(s.balls)} overs`], ['Economy', fmt(s.econ)], ['Average', fmt(s.avg)], ['Strike rate', fmt(s.sr, 1), 'balls per wicket'], ['Best', s.best], ['4W / 5W', `${s.four} / ${s.five}`], ['Dot %', fmt(s.dotPct, 1)], ['Boundaries conceded %', fmt(s.boundaryPct, 1)]];
     host.replaceChildren(
       tiles(head),
-      card('Summary', table(kind === 'bat' ? batCols : bowlCols, [s])),
       grid(
         card(kind === 'bat' ? 'Runs by season' : 'Wickets by season', barChart({ name: `${playerName(p)} by season`, categories: bySeason.map((r) => r.season), series: [{ name: kind === 'bat' ? 'Runs' : 'Wickets', values: bySeason.map((r) => (kind === 'bat' ? r.runs : r.wkts)) }] })),
         card(kind === 'bat' ? 'Strike rate by season' : 'Economy by season', lineChart({ name: `${playerName(p)} rate`, series: [{ name: kind === 'bat' ? 'Strike rate' : 'Economy', points: bySeason.map((r) => [r.season, +(r.rate ?? 0).toFixed(2)]) }], xLabel: 'Season' })),
-        card(kind === 'bat' ? 'Career runs by innings' : 'Career wickets by innings', lineChart({ name: `${playerName(p)} career`, series: [{ name: 'Total', points: career }], xLabel: 'Innings' })),
         card('Last ten innings', table([
           { key: 'date', label: 'Date', value: (r) => r.date, render: (r) => matchLink(r.m, dateText(r.date)) }, { key: 'opp', label: 'Against', render: (r) => team(r.opp) },
           ...(kind === 'bat' ? [{ key: 'runs', label: 'Runs', num: true, render: (r) => `${r.runs}${r.out ? '' : '*'}` }, { key: 'balls', label: 'Balls', num: true }]
@@ -232,17 +228,17 @@ export function playerPage([pid]) {
   return page(attr?.full_name || playerName(p), h('span', {}, spells.map((s) => [team(s.t), ` ${s.from === s.to ? s.from : `${s.from}–${s.to}`}  `]), ' ', watchButton('player', pid, playerName(p)), ' ', h('a', { class: 'chip', href: `#/compare?p=${encodeURIComponent(pid)}` }, 'Compare'), ' ',
     h('a', { class: 'chip', href: 'https://www.cricinfo.com/statsguru', target: '_blank', rel: 'noopener' }, 'Check on Statsguru ↗')),
     attr ? note(['role', 'batting_style', 'bowling_style', 'nationality'].filter((k) => attr[k]).map((k) => attr[k]).join(' · '), ` (source: ${attr.source})`) : null,
-    tiles([['Matches', bat?.matches ?? bowl?.matches ?? 0], ['Runs', int(bat?.runs ?? 0)], ['Wickets', bowl?.wkts ?? 0], ['Catches', field.catches], ['Stumpings', field.stumpings], ['Run-out involvements', field.runouts]]),
+    tiles([['Matches', bat?.matches ?? bowl?.matches ?? 0], ['Catches', field.catches], field.stumpings ? ['Stumpings', field.stumpings] : null, field.runouts ? ['Run-out involvements', field.runouts] : null]),
     tabbed([
-      ['bat', 'Batting', () => profileTab(p, 'bat', { phase: 'all' })],
-      ['bowl', 'Bowling', () => profileTab(p, 'bowl', { phase: 'all' })],
+      // the discipline the player is known for comes first; one they never took part in is left out
+      ...(kind === 'bat' ? ['bat', 'bowl'] : ['bowl', 'bat']).filter((k) => agg[k].get(p)?.inns)
+        .map((k) => [k, k === 'bat' ? 'Batting' : 'Bowling', () => profileTab(p, k, { phase: 'all' })]),
       ['split', 'Splits', () => both((k) => splitsTab(p, k))],
       ['ground', 'Grounds', () => both((k) => venueTab(p, k))],
       ['duel', 'Matchups', () => both((k) => duelTab(p, k))],
-      ['press', 'Pressure', () => pressureTab(p)],
+      ...((bat?.balls ?? 0) >= 100 ? [['press', 'Pressure', () => pressureTab(p)]] : []),
       ['index', 'Index and similar', () => both((k) => indexTab(p, k))],
     ], kind),
-    note('Not shown: wagon wheels and pitch maps. The data has no shot direction or pitch location, so drawing them would mean inventing them.'),
   );
 }
 

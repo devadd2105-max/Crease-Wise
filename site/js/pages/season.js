@@ -1,7 +1,7 @@
 import { champion, pointsTable } from '../engine.js';
 import { ctx, h, page, card, grid, note, empty, tiles, table, team, playerLink, matchLink, tabbed, select, seasonOptions, fmt, int } from '../ui.js';
 import { lineChart, barChart } from '../charts.js';
-import { orange, purple, pointsColumns, matchRow } from './home.js';
+import { orange, purple, capRows, pointsColumns, matchRow } from './home.js';
 
 export function seasonStats(s) {
   const { db } = ctx;
@@ -72,7 +72,7 @@ function tableTab(s) {
     const move = { key: 'move', label: 'Moved', value: (r) => { const i = before.findIndex((x) => x.team === r.team); return i < 0 ? 0 : i + 1 - r.pos; }, num: true, render: (r) => { const i = before.findIndex((x) => x.team === r.team); const d = i < 0 ? 0 : i + 1 - r.pos; return d > 0 ? `▲ ${d}` : d < 0 ? `▼ ${-d}` : '–'; } };
     out.replaceChildren(
       h('p', {}, latest ? (champion(db, s) ? 'Final league table' : 'League table so far') : `Table after matches on ${dates[upto]}`),
-      table([...pointsColumns(move), { key: 'form', label: 'Last five', value: (r) => r.form.slice(-5).join(''), render: (r) => h('span', { class: 'form' }, r.form.slice(-5).map((x) => h('b', { class: x }, x))) }], rows, { csv: `table-${s}`, mark: (r) => r.pos <= 4 }));
+      table([...pointsColumns(latest ? null : move), { key: 'form', label: 'Last five', value: (r) => r.form.slice(-5).join(''), render: (r) => h('span', { class: 'form' }, r.form.slice(-5).map((x) => h('b', { class: x }, x))) }], rows, { csv: `table-${s}`, mark: (r) => r.pos <= 4 }));
   };
   draw();
   const teams = pointsTable(db, s);
@@ -115,7 +115,7 @@ function capsTab(s) {
       card('Purple Cap: most wickets', capTable(p, [{ key: 'wkts', label: 'Wkts', num: true }, { key: 'econ', label: 'Econ', num: true, d: 2 }, { key: 'best', label: 'Best', value: (r) => r.best }], `purple-${s}`), note('Ties go to the better economy rate.')),
       card('Orange Cap race', race(o, 'Runs', (b, id) => (b[0] === id ? b[3] : 0))),
       card('Purple Cap race', race(p, 'Wickets', (b, id) => (b[1] === id ? (b[5] || []).filter((w) => wk.has(w[0])).length : 0))),
-      card('Most sixes', capTable(o.slice().sort((a, b) => b.sixes - a.sixes), [{ key: 'sixes', label: 'Sixes', num: true }, { key: 'fours', label: 'Fours', num: true }], `sixes-${s}`)),
+      card('Most sixes', capTable(capRows(agg.bat, 'sixes', 30, (a, b) => (b.sr || 0) - (a.sr || 0)), [{ key: 'sixes', label: 'Sixes', num: true }, { key: 'fours', label: 'Fours', num: true }], `sixes-${s}`)),
       card('Fielding', capTable(field.sort((a, b) => b.catches + b.stumpings - a.catches - a.stumpings).slice(0, 20), [{ key: 'catches', label: 'Catches', num: true }, { key: 'stumpings', label: 'Stumpings', num: true }, { key: 'runouts', label: 'Run-out involvements', num: true }], `fielding-${s}`), note('Substitute fielders are included where the data names them.')),
       card('Player of the match awards', capTable([...mvp].map(([p2, n]) => ({ p: p2, n })).sort((a, b) => b.n - a.n), [{ key: 'n', label: 'Awards', num: true }], `pom-${s}`)),
     ),
@@ -129,11 +129,15 @@ export function seasonPage([year]) {
   if (!db.seasons.includes(s)) return page('Season not found', null, empty('No data for that season.'));
   const stats = seasonStats(s);
   const games = db.matches.filter((m) => m.season === s);
-  return page(`IPL ${s}`, h('span', {}, 'Other seasons: ', db.seasons.map((x) => [h('a', { href: `#/season/${x}` }, x), ' '])),
+  const agg = ctx.agg({ from: s, to: s });
+  const lead = { o: orange(agg, 1)[0], p: purple(agg, 1)[0] };
+  return page(`IPL ${s}`, null,
+    h('div', { class: 'filters' }, select('Season', seasonOptions('').slice(1), s, (v) => { location.hash = `#/season/${v}`; })),
     tiles([
       stats.champ ? ['Champions', db.teams[stats.champ.winner].name] : null,
       stats.champ ? ['Runners-up', db.teams[stats.champ.runnerUp].name] : null,
-      ['Matches', stats.games], ['Runs per over', fmt(stats.rr)], ['Sixes', int(stats.sixes)], ['200+ totals', stats.big],
+      ['Orange Cap', db.players[lead.o.p], `${lead.o.runs} runs`], ['Purple Cap', db.players[lead.p.p], `${lead.p.wkts} wickets`],
+      ['Matches', stats.games], ['Runs per over', fmt(stats.rr)],
     ]),
     tabbed([
       ['table', 'Points table', () => tableTab(s)],

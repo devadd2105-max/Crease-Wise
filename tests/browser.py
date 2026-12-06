@@ -34,6 +34,8 @@ with sync_playwright() as pw:
         page.wait_for_selector("h1", timeout=60000)
         ids = page.evaluate("""async () => { const c = await (await fetch('data/core.json')).json();
             const id = n => encodeURIComponent(c.pids[c.players.indexOf(n)]); return {pid: id('V Kohli'), pid2: id('RG Sharma'), bow: id('JJ Bumrah')}; }""")
+        if label == "mobile":
+            page.add_style_tag(content="body,button,select,input,kbd{font-family:monospace!important;letter-spacing:.06em}")
         for route in ROUTES:
             route = route.format(**ids)
             where[0] = route or "home"

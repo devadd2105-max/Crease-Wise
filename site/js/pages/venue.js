@@ -44,20 +44,15 @@ export function venuePage([name]) {
       const rr = (m) => { const t = [...m.teams.values()]; return div(t.reduce((x, y) => x + y.runs, 0), t.reduce((x, y) => x + y.balls, 0), 6); };
       return { here: rr(a), all: rr(all) };
     });
-    const kinds = new Map();
-    db.matches.forEach((m, mi) => { if (m.venue !== vi || (f.from && m.season < +f.from)) return; db.balls[mi].forEach((inn) => inn.forEach(([, row]) => row.forEach((x) => (x[5] || []).forEach((w) => { const k = db.wkinds[w[0]]; if (!k.startsWith('retired')) kinds.set(k, (kinds.get(k) || 0) + 1); })))); });
     const side = db.matches.filter((m) => m.venue === vi && (!f.from || m.season >= +f.from));
     const buckets = [['<130', 0, 130], ['130–149', 130, 150], ['150–169', 150, 170], ['170–189', 170, 190], ['190–209', 190, 210], ['210+', 210, 999]];
     fill(out,
-      tiles([['Matches', s.matches], ['Avg first innings', fmt(s.avgFirst, 0), `${s.first.length} full games`], ['Avg second innings', fmt(s.avgSecond, 0)],
-        ['Batting first won', `${fmt(pct(s.batFirstWins, s.decided), 0)}%`, `${s.batFirstWins} of ${s.decided}`], ['Chasing won', `${fmt(pct(s.chaseWins, s.decided), 0)}%`],
-        ['Toss winners chose to field', `${fmt(pct(s.tossFieldFirst, s.matches), 0)}%`], ['Toss winner won match', `${fmt(pct(s.tossWinnerWins, s.decided), 0)}%`],
-        ['Highest total', s.high?.runs ?? '–', s.high?.team], ['Lowest completed total', s.low?.runs ?? '–', s.low?.team]]),
+      tiles([['Matches', s.matches], ['Avg first innings', fmt(s.avgFirst, 0), `${s.first.length} full games`], ['Chasing side won', `${fmt(pct(s.chaseWins, s.decided), 0)}%`, `${s.chaseWins} of ${s.decided}`],
+        ['Toss winner won', `${fmt(pct(s.tossWinnerWins, s.decided), 0)}%`], ['Highest total', s.high?.runs ?? '–', s.high?.team], ['Sixes per match', fmt(s.sixes / s.matches, 1)]]),
       s.matches < 10 ? note(`Only ${s.matches} matches here: read these figures with caution.`) : null,
       grid(
         card('Scoring rate by phase', barChart({ name: `${v.name} phases`, categories: ['Overs 1–6', 'Overs 7–15', 'Overs 16–20'], series: [{ name: 'This ground', values: phases.map((p) => p.here) }, { name: 'All grounds', values: phases.map((p) => p.all) }], yLabel: 'Runs per over' })),
         card('First-innings totals', barChart({ name: `${v.name} totals`, categories: buckets.map((b) => b[0]), series: [{ name: 'Matches', values: buckets.map(([, lo, hi]) => s.first.filter((t) => t >= lo && t < hi).length) }] })),
-        card('How wickets fall', barChart({ name: `${v.name} dismissals`, categories: [...kinds.keys()], series: [{ name: 'Wickets', values: [...kinds.values()] }] })),
         card('Most runs here', table([{ key: 'p', label: 'Batter', render: (r) => playerLink(r.p) }, { key: 'inns', label: 'Inns', num: true }, { key: 'runs', label: 'Runs', num: true }, { key: 'sr', label: 'SR', num: true, d: 1 }], orange(agg, 10))),
         card('Most wickets here', table([{ key: 'p', label: 'Bowler', render: (r) => playerLink(r.p) }, { key: 'inns', label: 'Inns', num: true }, { key: 'wkts', label: 'Wkts', num: true }, { key: 'econ', label: 'Econ', num: true, d: 2 }], purple(agg, 10))),
         card('Recent matches', side.slice(-6).reverse().map(matchRow)),

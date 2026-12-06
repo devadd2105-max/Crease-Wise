@@ -92,6 +92,14 @@ export function probSeries(m, cards) {
   return { first, second };
 }
 
+function performers(cards) {
+  return table([
+    { key: 'team', label: 'Innings', render: (r) => team(r.team) },
+    { key: 'bat', label: 'Top scorer', render: (r) => (r.bat ? h('span', {}, playerLink(r.bat.p), ` ${r.bat.runs} (${r.bat.balls})`) : '–') },
+    { key: 'bowl', label: 'Best bowling against', render: (r) => (r.bowl ? h('span', {}, playerLink(r.bowl.p), ` ${r.bowl.wkts}/${r.bowl.runs}`) : '–') },
+  ], cards.slice(0, 2).map((c) => ({ team: c.team, bat: [...c.bat].sort((a, b) => b.runs - a.runs || a.balls - b.balls)[0], bowl: [...c.bowl].sort((a, b) => b.wkts - a.wkts || a.runs - b.runs)[0] })));
+}
+
 function charts(m, cards) {
   const [a, b] = [m.inns[0]?.team, m.inns[1]?.team];
   const overs = Array.from({ length: Math.max(...cards.map((c) => c.overs.length)) }, (_, i) => i + 1);
@@ -113,11 +121,9 @@ function charts(m, cards) {
       note(`Model ${ctx.model.version}, estimated from match state only (score, wickets, balls, target, scoring level of the era). It knows nothing about who is batting or bowling. ${inTraining ? 'This season was part of the training data, so treat the curve as a fit, not a forecast.' : 'This season was held out from training.'}`));
   } else probCard = card('Win probability', empty('Not calculated for shortened, rain-affected or single-innings matches: the model is only trained on full 20-over games.'));
 
-  return [grid(
+  return [probCard, grid(
     card('Run progression', lineChart({ name: `Worm ${m.id}`, series: series((o) => o.score), xLabel: 'Over', yLabel: 'Runs' }), note('Dots mark overs in which wickets fell.')),
     card('Runs per over', barChart({ name: `Manhattan ${m.id}`, categories: overs, series: cards.map((c) => ({ name: c.team, values: overs.map((n) => c.overs[n - 1]?.runs ?? null) })), marks: cards.map((c) => overs.map((n) => c.overs[n - 1]?.wkts || 0)), xLabel: 'Over' }), note('Dots above a bar are wickets in that over.')),
-    card('Run rate', lineChart({ name: `Run rate ${m.id}`, series: cards.map((c) => ({ name: c.team, points: c.overs.map((o) => [o.over + 1, o.score / ((o.balls.at(-1).legalCount || 1) / 6)]) })), xLabel: 'Over', yLabel: 'Runs per over' })),
-    probCard,
   )];
 }
 
@@ -243,6 +249,7 @@ export function matchPage([id]) {
     card(null,
       m.inns.map((i) => h('div', { class: 'score' }, team(i.team, { full: true }), h('strong', {}, `${i.score[0]}/${i.score[1]} (${oversText(i.score[2])})`))),
       h('p', {}, h('b', {}, resultText(db, m))),
+      cards.length ? performers(cards) : null,
       note(`Toss: ${db.teams[m.toss[0]]?.name} chose to ${m.toss[1]}. `, m.pom.length ? ['Player of the match: ', m.pom.map((p) => playerLink(p))] : null,
         m.void ? ' This game was abandoned part-way and replayed; it does not count in the league table.' : '', m.result === 'tie' ? ' Super over deliveries are excluded from statistics.' : '')),
     cards.length ? tabbed([

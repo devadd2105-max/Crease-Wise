@@ -6,7 +6,7 @@
 | [Open-Meteo](https://open-meteo.com/) | Forecast near a ground, only when the visitor asks | CC BY 4.0, free tier is for non-commercial use |
 | ESPNcricinfo Statsguru | A link for manual cross-checking | Nothing is fetched or copied; ESPN's owner restricts scraping and copying |
 | Cricbuzz stats | A link for manual cross-checking | Link only; terms not reviewed |
-| Franchise websites | "Official site" link on eight team pages | Link only. RCB's terms bar scraping and reuse. MI and KKR require written permission even to link, so they are not linked. Terms were not reviewed for CSK, DC, GT, SRH, PBKS and RR |
+| Franchise websites | "Official site" link on eight team pages | Link only, no content taken. RCB, CSK, GT and PBKS terms restrict copying or reuse; DC's restriction was seen only in a search excerpt. MI and KKR require written permission even to link, so they are not linked. No linking restriction was found for CSK, RCB, GT, PBKS or LSG. The DC and RR linking clauses could not be read, and no terms page was found for SRH |
 
 ## What the pipeline does
 

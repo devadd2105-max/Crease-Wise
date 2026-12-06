@@ -4,6 +4,13 @@ import { lineChart, barChart } from '../charts.js';
 import { matchRow } from './home.js';
 
 const titles = (id) => ctx.db.seasons.filter((s) => champion(ctx.db, s)?.winner === id);
+// Official franchise sites, linked only. MI and KKR are absent because their terms require permission to link.
+const SITES = {
+  CSK: 'https://www.chennaisuperkings.com/', RCB: 'https://www.royalchallengers.com/', DC: 'https://www.delhicapitals.in/',
+  GT: 'https://www.gujarattitansipl.com/', SRH: 'https://www.sunrisershyderabad.in/', LSG: 'https://www.lucknowsupergiants.in/',
+  PBKS: 'https://www.punjabkingsipl.in/', RR: 'https://www.rajasthanroyals.com/',
+};
+
 const finals = (id) => ctx.db.matches.filter((m) => m.stage === 'Final' && m.teams.includes(id)).length;
 
 export function teamsPage() {
@@ -122,7 +129,8 @@ export function teamPage([id]) {
     ], [...by.values()], { sort: 'p', csv: `${id}-grounds` }));
   };
 
-  return page(info.name, h('span', {}, team(id, { link: false }), ` · ${seasons[0]}–${seasons.at(-1)}`, info.aliases.length > 1 ? ` · also played as ${info.aliases.filter((a) => a !== info.name).join(', ')}` : '', ' ', watchButton('team', id, info.name)),
+  return page(info.name, h('span', {}, team(id, { link: false }), ` · ${seasons[0]}–${seasons.at(-1)}`, info.aliases.length > 1 ? ` · also played as ${info.aliases.filter((a) => a !== info.name).join(', ')}` : '', ' ', watchButton('team', id, info.name),
+    SITES[id] ? [' ', h('a', { class: 'chip', href: SITES[id], target: '_blank', rel: 'noopener' }, 'Official site ↗')] : null),
     tiles([['Matches', rec.p], ['Won', rec.w], ['Lost', rec.l], ['Win %', fmt(rec.winPct, 1)], ['Titles', titles(id).length, titles(id).join(', ')], ['Finals', finals(id)]]),
     tabbed([['over', 'Overview', overview], ['squad', 'Players', squad], ['an', 'Analytics', analytics], ['ven', 'Grounds', grounds]], 'over'));
 }

@@ -54,7 +54,9 @@ export function recordsPage() {
   };
   draw();
   return page('Records', 'Leaderboards under any filter. Averages and rates need the minimum number of innings you set.',
-    h('div', null, filterBar(f, ['from', 'to', 'team', 'venue', 'phase'], draw), h('div', { class: 'filters' }, numberInput('Minimum innings', minInns, (v) => { minInns = v || 1; draw(); }, { min: 1 }))), out);
+    h('div', null, filterBar(f, ['from', 'to', 'team', 'venue', 'phase'], draw), h('div', { class: 'filters' }, numberInput('Minimum innings', minInns, (v) => { minInns = v || 1; draw(); }, { min: 1 }))), out,
+    note('Cross-check elsewhere: ', h('a', { href: 'https://www.cricinfo.com/statsguru', target: '_blank', rel: 'noopener' }, 'Statsguru'), ' · ',
+      h('a', { href: 'https://www.cricbuzz.com/cricket-stats', target: '_blank', rel: 'noopener' }, 'Cricbuzz stats')));
 }
 
 const METRICS = {

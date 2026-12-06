@@ -40,6 +40,7 @@ export function dataPage() {
       { what: 'Matches, deliveries, players, results', who: 'Cricsheet', url: 'https://cricsheet.org/', licence: 'ODC-BY 1.0, attribution required' },
       { what: 'Forecast near a ground (on request)', who: 'Open-Meteo', url: 'https://open-meteo.com/', licence: 'CC BY 4.0' },
       { what: 'External cross-checking only (nothing is copied)', who: 'ESPNcricinfo Statsguru', url: 'https://www.cricinfo.com/statsguru', licence: 'Link only' },
+      { what: 'External cross-checking only (nothing is copied)', who: 'Cricbuzz', url: 'https://www.cricbuzz.com/cricket-stats', licence: 'Link only' },
     ])),
     card('Data checks from the last build', quality.issues.length ? table([{ key: 'match', label: 'Match', render: (r) => (db.matchById.has(r.match) ? h('a', { href: `#/match/${r.match}` }, r.match) : r.match) }, { key: 'level', label: 'Level' }, { key: 'issue', label: 'Note' }], quality.issues, { limit: 15, csv: 'data-checks' }) : empty('No issues recorded.'),
       note(`${quality.abandoned.length} washed-out league fixtures have no data file; they are inferred from each team’s shortfall of games and given one point each.`)),

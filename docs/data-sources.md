@@ -5,6 +5,8 @@
 | [Cricsheet](https://cricsheet.org/) `ipl_json.zip` | Matches, deliveries, players, results | ODC-BY 1.0, attribute |
 | [Open-Meteo](https://open-meteo.com/) | Forecast near a ground, only when the visitor asks | CC BY 4.0, free tier is for non-commercial use |
 | ESPNcricinfo Statsguru | A link for manual cross-checking | Nothing is fetched or copied; ESPN's owner restricts scraping and copying |
+| Cricbuzz stats | A link for manual cross-checking | Link only; terms not reviewed |
+| Franchise websites | "Official site" link on eight team pages | Link only. RCB's terms bar scraping and reuse. MI and KKR require written permission even to link, so they are not linked. Terms were not reviewed for CSK, DC, GT, SRH, PBKS and RR |
 
 ## What the pipeline does
 

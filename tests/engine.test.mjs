@@ -4,6 +4,11 @@ import fs from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import * as E from '../site/js/engine.js';
 
+// The data files are built by `npm run data` and are not committed.
+if (!fs.existsSync(new URL('../site/data/core.json', import.meta.url))) {
+  throw new Error('site/data is missing: run `npm run data` first.');
+}
+
 const read = (f) => JSON.parse(fs.readFileSync(new URL(`../site/data/${f}`, import.meta.url)));
 const core = read('core.json');
 const db = E.createDB(core, read('balls.json'));
